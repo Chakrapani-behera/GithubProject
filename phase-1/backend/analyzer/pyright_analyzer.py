@@ -5,8 +5,13 @@ import subprocess
 import itertools
 
 from pathlib import Path
-
-
+from code_graph import build_code_graph
+from graph_operations import (
+    get_all_functions,
+    get_callees,
+    get_callers,
+    get_all_dependencies
+)
 # ============================================================
 # 1. REPOSITORY CONFIGURATION
 # ============================================================
@@ -507,6 +512,24 @@ print(
     len(relationships)
 )
 
+G = build_code_graph(relationships)
+
+print("Total nodes:", G.number_of_nodes())
+print("Total edges:", G.number_of_edges())
+for source, target, data in G.edges(data=True):
+    print(
+        G.nodes[source]["name"],
+        "-->",
+        G.nodes[target]["name"]
+    )
+for node, data in G.nodes(data=True):
+
+    if data["name"] == "login":
+        login_id = node
+
+print("\nFunctions called by login:")
+
+print(get_callees(G, login_id))
 
 # ============================================================
 # 16. SHUT DOWN PYRIGHT
